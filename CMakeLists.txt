@@ -16,6 +16,7 @@ add_executable(rrs_route_editor)
 
 target_sources(rrs_route_editor
     PRIVATE
+        src/Application.c
         src/main.c
 
     PRIVATE
@@ -23,6 +24,7 @@ target_sources(rrs_route_editor
         BASE_DIRS
             include
         FILES
+            include/rrs_route_editor/Application.h
 )
 
 target_link_libraries(rrs_route_editor PRIVATE
