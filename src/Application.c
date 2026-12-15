@@ -9,6 +9,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,6 +20,10 @@ static bool application_get_available_vulkan_instance_layers(
 
 static void application_print_available_vulkan_instance_layers(
     const Application *const application
+);
+
+static bool application_get_available_vulkan_instance_extensions(
+    Application *const application
 );
 
 bool application_init(Application *const application)
@@ -183,4 +188,19 @@ void application_print_available_vulkan_instance_layers(
     {
         printf("[%2u]: %s\n", i, layer_names[i]);
     }
+}
+
+bool application_get_available_vulkan_instance_extensions(
+    Application *const application
+)
+{
+    bool result = false;
+
+    uint32_t extension_count = 0;
+    VkExtensionProperties *extension_properties = NULL;
+
+    result = true;
+
+cleanup:
+    return result;
 }
