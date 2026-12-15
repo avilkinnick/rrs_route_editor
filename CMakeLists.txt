@@ -6,9 +6,11 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-find_package(SDL3 REQUIRED)
-find_package(OpenGL REQUIRED)
-find_package(LibXml2 REQUIRED)
+find_package(Vulkan REQUIRED)
+find_package(volk CONFIG REQUIRED)
+find_package(VulkanMemoryAllocator CONFIG REQUIRED)
+find_package(SDL3 CONFIG REQUIRED)
+find_package(LibXml2 CONFIG REQUIRED)
 
 add_executable(rrs_route_editor)
 
@@ -24,8 +26,10 @@ target_sources(rrs_route_editor
 )
 
 target_link_libraries(rrs_route_editor PRIVATE
+    Vulkan::Vulkan
+    volk::volk
+    GPUOpen::VulkanMemoryAllocator
     SDL3::SDL3
-    OpenGL::OpenGL
     LibXml2::LibXml2
 )
 
