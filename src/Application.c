@@ -17,6 +17,10 @@ static bool application_get_available_vulkan_instance_layers(
     Application *const application
 );
 
+static void application_print_available_vulkan_instance_layers(
+    const Application *const application
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -64,6 +68,8 @@ bool application_init(Application *const application)
         return false;
     }
 
+    application_print_available_vulkan_instance_layers(application);
+
     return true;
 }
 
@@ -101,11 +107,6 @@ bool application_get_available_vulkan_instance_layers(
     uint32_t layer_count = 0;
     VkLayerProperties *layer_properties = NULL;
 
-    VkLayerName **const available_layer_names =
-        &application->vk_available_instance_layer_names;
-    uint32_t *const available_layer_count =
-        &application->vk_available_instance_layer_count;
-
     vkEnumerateInstanceLayerProperties(
         &layer_count,
         NULL
@@ -132,6 +133,11 @@ bool application_get_available_vulkan_instance_layers(
         &layer_count,
         layer_properties
     );
+
+    VkLayerName **const available_layer_names =
+        &application->vk_available_instance_layer_names;
+    uint32_t *const available_layer_count =
+        &application->vk_available_instance_layer_count;
 
     *available_layer_names = malloc(sizeof(VkLayerName) * layer_count);
     if (*available_layer_names == NULL)
@@ -161,4 +167,20 @@ cleanup:
     layer_properties = NULL;
 
     return result;
+}
+
+void application_print_available_vulkan_instance_layers(
+    const Application *const application
+)
+{
+    const uint32_t layer_count =
+        application->vk_available_instance_layer_count;
+    const VkLayerName *const layer_names =
+        application->vk_available_instance_layer_names;
+
+    printf("Available Vulkan instance layers [%u]:\n", layer_count);
+    for (uint32_t i = 0; i < layer_count; ++i)
+    {
+        printf("[%2u]: %s\n", i, layer_names[i]);
+    }
 }
