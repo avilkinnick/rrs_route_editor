@@ -197,10 +197,49 @@ bool application_get_available_vulkan_instance_extensions(
     bool result = false;
 
     uint32_t extension_count = 0;
+    uint32_t total_extension_count = 0;
     VkExtensionProperties *extension_properties = NULL;
+
+    vkEnumerateInstanceExtensionProperties(
+        NULL,
+        &extension_count,
+        NULL
+    );
+    total_extension_count += extension_count;
+
+    const uint32_t layer_count =
+        application->vk_available_instance_layer_count;
+    const VkLayerName *const layer_names =
+        application->vk_available_instance_layer_names;
+
+    for (uint32_t i = 0; i < layer_count; ++i)
+    {
+        vkEnumerateInstanceExtensionProperties(
+            layer_names[i],
+            &extension_count,
+            NULL
+        );
+        total_extension_count += extension_count;
+    }
+
+    extension_properties = malloc(
+        sizeof(VkExtensionProperties) * total_extension_count
+    );
+    if (extension_properties == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for "
+                "Vulkan instance extension properties\n",
+            stderr
+        );
+        goto cleanup;
+    }
 
     result = true;
 
 cleanup:
+    free(extension_properties);
+    extension_properties = NULL;
+
     return result;
 }
