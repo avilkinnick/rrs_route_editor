@@ -10,6 +10,12 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static bool application_get_available_vulkan_instance_layers(
+    Application *const application
+);
 
 bool application_init(Application *const application)
 {
@@ -37,11 +43,12 @@ bool application_init(Application *const application)
         return false;
     }
 
+    // TODO: Make window size and flags configurable through XML
     application->window = SDL_CreateWindow(
         "RRS Route Editor",
         800,
         600,
-        SDL_WINDOW_VULKAN // TODO: Handle other flags
+        SDL_WINDOW_VULKAN
     );
     if (application->window == NULL)
     {
@@ -51,11 +58,25 @@ bool application_init(Application *const application)
         return false;
     }
 
+    if (!application_get_available_vulkan_instance_layers(application))
+    {
+        application_destroy(application);
+        return false;
+    }
+
     return true;
 }
 
 void application_destroy(Application *const application)
 {
+    application->vk_available_instance_extension_count = 0;
+    free(application->vk_available_instance_extension_names);
+    application->vk_available_instance_extension_names = NULL;
+
+    application->vk_available_instance_layer_count = 0;
+    free(application->vk_available_instance_layer_names);
+    application->vk_available_instance_layer_names = NULL;
+
     if (application->window != NULL)
     {
         SDL_DestroyWindow(application->window);
@@ -69,4 +90,75 @@ void application_destroy(Application *const application)
     }
 
     SDL_Quit();
+}
+
+bool application_get_available_vulkan_instance_layers(
+    Application *const application
+)
+{
+    bool result = false;
+
+    uint32_t layer_count = 0;
+    VkLayerProperties *layer_properties = NULL;
+
+    VkLayerName **const available_layer_names =
+        &application->vk_available_instance_layer_names;
+    uint32_t *const available_layer_count =
+        &application->vk_available_instance_layer_count;
+
+    vkEnumerateInstanceLayerProperties(
+        &layer_count,
+        NULL
+    );
+
+    if (layer_count == 0)
+    {
+        puts("Could not find available Vulkan instance layers");
+        return true;
+    }
+
+    layer_properties = malloc(sizeof(VkLayerProperties) * layer_count);
+    if (layer_properties == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for "
+                "Vulkan instance layer properties\n",
+            stderr
+        );
+        goto cleanup;
+    }
+
+    vkEnumerateInstanceLayerProperties(
+        &layer_count,
+        layer_properties
+    );
+
+    *available_layer_names = malloc(sizeof(VkLayerName) * layer_count);
+    if (*available_layer_names == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for Vulkan instance layer names\n",
+            stderr
+        );
+        goto cleanup;
+    }
+
+    for (uint32_t i = 0; i < layer_count; ++i)
+    {
+        strncpy(
+            (*available_layer_names)[i],
+            layer_properties[i].layerName,
+            VK_MAX_EXTENSION_NAME_SIZE
+        );
+    }
+
+    *available_layer_count = layer_count;
+
+    result = true;
+
+cleanup:
+    free(layer_properties);
+    layer_properties = NULL;
+
+    return result;
 }
