@@ -3,9 +3,12 @@
 
 #include <stdbool.h>
 
+typedef struct SDL_Window SDL_Window;
+
 typedef struct Application
 {
     bool is_vulkan_loader_library_loaded;
+    SDL_Window *window;
 } Application;
 
 bool application_init(Application *const application);
