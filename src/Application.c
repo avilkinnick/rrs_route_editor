@@ -4,6 +4,7 @@
 
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_vulkan.h>
 
@@ -85,6 +86,19 @@ bool application_init(Application *const application)
         return false;
     }
     application_print_available_vulkan_instance_extensions(application);
+
+    Uint32 sdl_required_extension_count = 0;
+    const char *const *const sdl_required_extension_names =
+        SDL_Vulkan_GetInstanceExtensions(&sdl_required_extension_count);
+
+    printf(
+        "SDL required extensions [%"PRIu32"]:\n",
+        sdl_required_extension_count
+    );
+    for (Uint32 i = 0; i < sdl_required_extension_count; ++i)
+    {
+        printf("[%"PRIu32"]: %s\n", i, sdl_required_extension_names[i]);
+    }
 
     return true;
 }
