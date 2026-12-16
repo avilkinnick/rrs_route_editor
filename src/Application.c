@@ -105,6 +105,22 @@ bool application_init(Application *const application)
 
 void application_destroy(Application *const application)
 {
+    application->vk_enabled_instance_extension_count = 0;
+    free(application->vk_enabled_instance_extension_names);
+    application->vk_enabled_instance_extension_names = NULL;
+
+    application->vk_enabled_instance_layer_count = 0;
+    free(application->vk_enabled_instance_layer_names);
+    application->vk_enabled_instance_layer_names = NULL;
+
+    application->vk_required_instance_extension_count = 0;
+    free(application->vk_required_instance_extension_names);
+    application->vk_required_instance_extension_names = NULL;
+
+    application->vk_required_instance_layer_count = 0;
+    free(application->vk_required_instance_layer_names);
+    application->vk_required_instance_layer_names = NULL;
+
     free(application->vk_available_instance_extension_providers);
     application->vk_available_instance_extension_providers = NULL;
     application->vk_available_instance_extension_count = 0;
