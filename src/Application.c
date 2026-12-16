@@ -39,6 +39,11 @@ static void print_sdl_required_vulkan_instance_extensions(
     const Application *const application
 );
 
+static bool is_vulkan_instance_extension_available(
+    const Application *const application,
+    const char *const extension_name
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -100,6 +105,12 @@ bool application_init(Application *const application)
         return false;
     }
     print_sdl_required_vulkan_instance_extensions(application);
+
+    // Temp
+    for (uint32_t i = 0; i < application->vk_required_instance_extension_count; ++i)
+    {
+        is_vulkan_instance_extension_available(application, application->vk_required_instance_extension_names[i]);
+    }
 
     return true;
 }
@@ -425,6 +436,66 @@ void print_sdl_required_vulkan_instance_extensions(
     printf("SDL required extensions [%"PRIu32"]:\n", extension_count);
     for (uint32_t i = 0; i < extension_count; ++i)
     {
-        printf("[%"PRIu32"]: %s\n", i, extension_names[i]);
+        printf("[%"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
+}
+
+bool is_vulkan_instance_extension_available(
+    const Application *const application,
+    const char *const extension_name
+)
+{
+    const uint32_t available_extension_count =
+        application->vk_available_instance_extension_count;
+    const VkExtensionName *const available_extension_names =
+        application->vk_available_instance_extension_names;
+    const char *const *const extension_providers =
+        application->vk_available_instance_extension_providers;
+
+    for (uint32_t i = 0; i < available_extension_count; ++i)
+    {
+        if (strcmp(extension_name, available_extension_names[i]) != 0)
+        {
+            continue;
+        }
+
+        if (extension_providers[i] == NULL)
+        {
+            return true;
+        }
+
+        const uint32_t enabled_layer_count =
+            application->vk_enabled_instance_layer_count;
+        const char *const *const enabled_layer_names =
+            application->vk_enabled_instance_layer_names;
+
+        for (uint32_t j = 0; j < enabled_layer_count; ++j)
+        {
+            if (
+                strcmp(
+                    extension_providers[i],
+                    enabled_layer_names[j]
+                ) == 0
+            )
+            {
+                return true;
+            }
+        }
+
+        fprintf(
+            stderr,
+            "Vulkan instance extension \"%s\" "
+                "requires to enable layer \"%s\"\n",
+            extension_name,
+            extension_providers[i]
+        );
+        return false;
+    }
+
+    fprintf(
+        stderr,
+        "Vulkan instance extension \"%s\" is not available\n",
+        extension_name
+    );
+    return false;
 }
