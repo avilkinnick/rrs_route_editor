@@ -4,7 +4,6 @@
 
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
-#include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_vulkan.h>
 
@@ -29,6 +28,14 @@ static bool get_available_vulkan_instance_extensions(
 );
 
 static void print_available_vulkan_instance_extensions(
+    const Application *const application
+);
+
+static bool get_sdl_required_vulkan_instance_extensions(
+    Application *const application
+);
+
+static void print_sdl_required_vulkan_instance_extensions(
     const Application *const application
 );
 
@@ -87,28 +94,12 @@ bool application_init(Application *const application)
     }
     print_available_vulkan_instance_extensions(application);
 
-    Uint32 sdl_required_extension_count = 0;
-    const char *const *const sdl_required_extension_names =
-        SDL_Vulkan_GetInstanceExtensions(&sdl_required_extension_count);
-    if (sdl_required_extension_names == NULL)
+    if (!get_sdl_required_vulkan_instance_extensions(application))
     {
-        fputs(
-            "Failed to get SDL required Vulkan instance extensions\n",
-            stderr
-        );
-        fprintf(stderr, "SDL error: %s\n", SDL_GetError());
         application_destroy(application);
         return false;
     }
-
-    printf(
-        "SDL required extensions [%"PRIu32"]:\n",
-        sdl_required_extension_count
-    );
-    for (Uint32 i = 0; i < sdl_required_extension_count; ++i)
-    {
-        printf("[%"PRIu32"]: %s\n", i, sdl_required_extension_names[i]);
-    }
+    print_sdl_required_vulkan_instance_extensions(application);
 
     return true;
 }
@@ -396,5 +387,44 @@ void print_available_vulkan_instance_extensions(
             printf(" (\"%s\")", extension_providers[i]);
         }
         putc('\n', stdout);
+    }
+}
+
+bool get_sdl_required_vulkan_instance_extensions(
+    Application *const application
+)
+{
+    const char *const **const extension_names =
+        &application->vk_required_instance_extension_names;
+    uint32_t *const extension_count =
+        &application->vk_required_instance_extension_count;
+
+    *extension_names = SDL_Vulkan_GetInstanceExtensions(extension_count);
+    if (*extension_names == NULL)
+    {
+        fputs(
+            "Failed to get SDL required Vulkan instance extensions\n",
+            stderr
+        );
+        fprintf(stderr, "SDL error: %s\n", SDL_GetError());
+        return false;
+    }
+
+    return true;
+}
+
+void print_sdl_required_vulkan_instance_extensions(
+    const Application *const application
+)
+{
+    const uint32_t extension_count =
+        application->vk_required_instance_extension_count;
+    const char *const *const extension_names =
+        application->vk_required_instance_extension_names;
+
+    printf("SDL required extensions [%"PRIu32"]:\n", extension_count);
+    for (uint32_t i = 0; i < extension_count; ++i)
+    {
+        printf("[%"PRIu32"]: %s\n", i, extension_names[i]);
     }
 }
