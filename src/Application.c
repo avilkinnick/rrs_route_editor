@@ -7,6 +7,7 @@
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_vulkan.h>
 
+#include <inttypes.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -195,10 +196,13 @@ void application_print_available_vulkan_instance_layers(
     const VkLayerName *const layer_names =
         application->vk_available_instance_layer_names;
 
-    printf("Available Vulkan instance layers [%u]:\n", layer_count);
+    printf(
+        "Available Vulkan instance layers [%"PRIu32"]:\n",
+        layer_count
+    );
     for (uint32_t i = 0; i < layer_count; ++i)
     {
-        printf("[%2u]: \"%s\"\n", i, layer_names[i]);
+        printf("[%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
     }
 }
 
@@ -350,12 +354,12 @@ void application_print_available_vulkan_instance_extensions(
         application->vk_available_instance_extension_providers;
 
     printf(
-        "Available Vulkan instance extensions [%u]:\n",
+        "Available Vulkan instance extensions [%"PRIu32"]:\n",
         extension_count
     );
     for (uint32_t i = 0; i < extension_count; ++i)
     {
-        printf("[%3u]: \"%s\"", i, extension_names[i]);
+        printf("[%3"PRIu32"]: \"%s\"", i, extension_names[i]);
         if (extension_providers[i] != NULL)
         {
             printf(" (\"%s\")", extension_providers[i]);
