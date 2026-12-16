@@ -19,7 +19,7 @@ typedef struct Application
     uint32_t vk_available_instance_layer_count;
     VkExtensionName *vk_available_instance_extension_names;
     uint32_t vk_available_instance_extension_count;
-    VkLayerName *vk_available_instance_extension_providers;
+    const char **vk_available_instance_extension_providers;
 } Application;
 
 bool application_init(Application *const application);

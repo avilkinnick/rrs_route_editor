@@ -26,6 +26,10 @@ static bool application_get_available_vulkan_instance_extensions(
     Application *const application
 );
 
+static void application_print_available_vulkan_instance_extensions(
+    const Application *const application
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -72,14 +76,22 @@ bool application_init(Application *const application)
         application_destroy(application);
         return false;
     }
-
     application_print_available_vulkan_instance_layers(application);
+
+    if (!application_get_available_vulkan_instance_extensions(application))
+    {
+        application_destroy(application);
+        return false;
+    }
+    application_print_available_vulkan_instance_extensions(application);
 
     return true;
 }
 
 void application_destroy(Application *const application)
 {
+    free(application->vk_available_instance_extension_providers);
+    application->vk_available_instance_extension_providers = NULL;
     application->vk_available_instance_extension_count = 0;
     free(application->vk_available_instance_extension_names);
     application->vk_available_instance_extension_names = NULL;
@@ -186,7 +198,7 @@ void application_print_available_vulkan_instance_layers(
     printf("Available Vulkan instance layers [%u]:\n", layer_count);
     for (uint32_t i = 0; i < layer_count; ++i)
     {
-        printf("[%2u]: %s\n", i, layer_names[i]);
+        printf("[%2u]: \"%s\"\n", i, layer_names[i]);
     }
 }
 
@@ -235,6 +247,88 @@ bool application_get_available_vulkan_instance_extensions(
         goto cleanup;
     }
 
+    const char ***const extension_providers =
+        &application->vk_available_instance_extension_providers;
+
+    *extension_providers = malloc(
+        sizeof(const char *) * total_extension_count
+    );
+    if (*extension_providers == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for "
+                "Vulkan instance extension providers\n",
+            stderr
+        );
+        goto cleanup;
+    }
+
+    uint32_t offset = 0;
+
+    vkEnumerateInstanceExtensionProperties(
+        NULL,
+        &extension_count,
+        NULL
+    );
+    vkEnumerateInstanceExtensionProperties(
+        NULL,
+        &extension_count,
+        extension_properties
+    );
+    for (uint32_t i = 0; i < extension_count; ++i)
+    {
+        (*extension_providers)[i] = NULL;
+    }
+    offset += extension_count;
+
+    for (uint32_t i = 0; i < layer_count; ++i)
+    {
+        vkEnumerateInstanceExtensionProperties(
+            layer_names[i],
+            &extension_count,
+            NULL
+        );
+        vkEnumerateInstanceExtensionProperties(
+            layer_names[i],
+            &extension_count,
+            &extension_properties[offset]
+        );
+        for (uint32_t j = 0; j < extension_count; ++j)
+        {
+            (*extension_providers)[offset + j] = layer_names[i];
+        }
+        offset += extension_count;
+    }
+
+    VkExtensionName **const available_extension_names =
+        &application->vk_available_instance_extension_names;
+    uint32_t *const available_extension_count =
+        &application->vk_available_instance_extension_count;
+
+    *available_extension_names = malloc(
+        sizeof(VkExtensionName) * total_extension_count
+    );
+    if (*available_extension_names == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for "
+                "Vulkan instance extension names\n",
+            stderr
+        );
+        goto cleanup;
+    }
+
+    for (uint32_t i = 0; i < total_extension_count; ++i)
+    {
+        strncpy(
+            (*available_extension_names)[i],
+            extension_properties[i].extensionName,
+            VK_MAX_EXTENSION_NAME_SIZE
+        );
+    }
+
+    *available_extension_count = total_extension_count;
+
     result = true;
 
 cleanup:
@@ -242,4 +336,30 @@ cleanup:
     extension_properties = NULL;
 
     return result;
+}
+
+void application_print_available_vulkan_instance_extensions(
+    const Application *const application
+)
+{
+    const uint32_t extension_count =
+        application->vk_available_instance_extension_count;
+    const VkExtensionName *const extension_names =
+        application->vk_available_instance_extension_names;
+    const char *const *const extension_providers =
+        application->vk_available_instance_extension_providers;
+
+    printf(
+        "Available Vulkan instance extensions [%u]:\n",
+        extension_count
+    );
+    for (uint32_t i = 0; i < extension_count; ++i)
+    {
+        printf("[%3u]: \"%s\"", i, extension_names[i]);
+        if (extension_providers[i] != NULL)
+        {
+            printf(" (\"%s\")", extension_providers[i]);
+        }
+        putc('\n', stdout);
+    }
 }
