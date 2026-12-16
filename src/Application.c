@@ -90,6 +90,16 @@ bool application_init(Application *const application)
     Uint32 sdl_required_extension_count = 0;
     const char *const *const sdl_required_extension_names =
         SDL_Vulkan_GetInstanceExtensions(&sdl_required_extension_count);
+    if (sdl_required_extension_names == NULL)
+    {
+        fputs(
+            "Failed to get SDL required Vulkan instance extensions\n",
+            stderr
+        );
+        fprintf(stderr, "SDL error: %s\n", SDL_GetError());
+        application_destroy(application);
+        return false;
+    }
 
     printf(
         "SDL required extensions [%"PRIu32"]:\n",
