@@ -21,9 +21,7 @@ typedef struct Application
     uint32_t vk_available_instance_extension_count;
     const char **vk_available_instance_extension_providers;
 
-    const char **vk_required_instance_layer_names;
-    uint32_t vk_required_instance_layer_count;
-    const char **vk_required_instance_extension_names;
+    const char *const *vk_required_instance_extension_names;
     uint32_t vk_required_instance_extension_count;
 
     const char **vk_enabled_instance_layer_names;

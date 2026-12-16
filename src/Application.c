@@ -16,19 +16,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool application_get_available_vulkan_instance_layers(
+static bool get_available_vulkan_instance_layers(
     Application *const application
 );
 
-static void application_print_available_vulkan_instance_layers(
+static void print_available_vulkan_instance_layers(
     const Application *const application
 );
 
-static bool application_get_available_vulkan_instance_extensions(
+static bool get_available_vulkan_instance_extensions(
     Application *const application
 );
 
-static void application_print_available_vulkan_instance_extensions(
+static void print_available_vulkan_instance_extensions(
     const Application *const application
 );
 
@@ -73,19 +73,19 @@ bool application_init(Application *const application)
         return false;
     }
 
-    if (!application_get_available_vulkan_instance_layers(application))
+    if (!get_available_vulkan_instance_layers(application))
     {
         application_destroy(application);
         return false;
     }
-    application_print_available_vulkan_instance_layers(application);
+    print_available_vulkan_instance_layers(application);
 
-    if (!application_get_available_vulkan_instance_extensions(application))
+    if (!get_available_vulkan_instance_extensions(application))
     {
         application_destroy(application);
         return false;
     }
-    application_print_available_vulkan_instance_extensions(application);
+    print_available_vulkan_instance_extensions(application);
 
     Uint32 sdl_required_extension_count = 0;
     const char *const *const sdl_required_extension_names =
@@ -124,12 +124,7 @@ void application_destroy(Application *const application)
     application->vk_enabled_instance_layer_names = NULL;
 
     application->vk_required_instance_extension_count = 0;
-    free(application->vk_required_instance_extension_names);
     application->vk_required_instance_extension_names = NULL;
-
-    application->vk_required_instance_layer_count = 0;
-    free(application->vk_required_instance_layer_names);
-    application->vk_required_instance_layer_names = NULL;
 
     free(application->vk_available_instance_extension_providers);
     application->vk_available_instance_extension_providers = NULL;
@@ -156,9 +151,7 @@ void application_destroy(Application *const application)
     SDL_Quit();
 }
 
-bool application_get_available_vulkan_instance_layers(
-    Application *const application
-)
+bool get_available_vulkan_instance_layers(Application *const application)
 {
     bool result = false;
 
@@ -227,7 +220,7 @@ cleanup:
     return result;
 }
 
-void application_print_available_vulkan_instance_layers(
+void print_available_vulkan_instance_layers(
     const Application *const application
 )
 {
@@ -246,9 +239,7 @@ void application_print_available_vulkan_instance_layers(
     }
 }
 
-bool application_get_available_vulkan_instance_extensions(
-    Application *const application
-)
+bool get_available_vulkan_instance_extensions(Application *const application)
 {
     bool result = false;
 
@@ -382,7 +373,7 @@ cleanup:
     return result;
 }
 
-void application_print_available_vulkan_instance_extensions(
+void print_available_vulkan_instance_extensions(
     const Application *const application
 )
 {
