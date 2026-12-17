@@ -63,6 +63,16 @@ static void print_enabled_vulkan_instance_layers(
     const Application *const application
 );
 
+static bool init_enabled_vulkan_instance_extensions(
+    Application *const application,
+    const char **const requested_extension_names,
+    const uint32_t requested_extension_count
+);
+
+static void print_enabled_vulkan_instance_extensions(
+    const Application *const application
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -153,6 +163,29 @@ bool application_init(Application *const application)
         return false;
     }
     print_enabled_vulkan_instance_layers(application);
+
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+    const char *requested_extension_names[1] = {
+        VK_EXT_DEBUG_UTILS_EXTENSION_NAME
+    };
+    const uint32_t requested_extension_count = 1;
+#else
+    const char **const requested_extension_names = NULL;
+    const uint32_t requested_extension_count = 0;
+#endif
+
+    if (
+        !init_enabled_vulkan_instance_extensions(
+            application,
+            requested_extension_names,
+            requested_extension_count
+        )
+    )
+    {
+        application_destroy(application);
+        return false;
+    }
+    print_enabled_vulkan_instance_extensions(application);
 
     return true;
 }
@@ -479,7 +512,7 @@ void print_sdl_required_vulkan_instance_extensions(
     printf("SDL required extensions [%"PRIu32"]:\n", extension_count);
     for (uint32_t i = 0; i < extension_count; ++i)
     {
-        printf("[%"PRIu32"]: \"%s\"\n", i, extension_names[i]);
+        printf("[%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
 }
 
@@ -616,6 +649,7 @@ bool init_enabled_vulkan_instance_layers(
 )
 {
     uint32_t layer_count = 0;
+
     for (uint32_t i = 0; i < requested_layer_count; ++i)
     {
         if (
@@ -655,6 +689,7 @@ bool init_enabled_vulkan_instance_layers(
     }
 
     layer_count = 0;
+
     for (uint32_t i = 0; i < requested_layer_count; ++i)
     {
         if (requested_layer_names[i] != NULL)
@@ -683,5 +718,102 @@ void print_enabled_vulkan_instance_layers(const Application *const application)
     for (uint32_t i = 0; i < layer_count; ++i)
     {
         printf("[%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
+    }
+}
+
+bool init_enabled_vulkan_instance_extensions(
+    Application *const application,
+    const char **const requested_extension_names,
+    const uint32_t requested_extension_count
+)
+{
+    uint32_t extension_count =
+        application->vk_required_instance_extension_count;
+
+    for (uint32_t i = 0; i < requested_extension_count; ++i)
+    {
+        if (
+            is_vulkan_instance_extension_available(
+                application,
+                requested_extension_names[i]
+            )
+        )
+        {
+            ++extension_count;
+        }
+        else
+        {
+            requested_extension_names[i] = NULL;
+        }
+    }
+
+    if (extension_count == 0)
+    {
+        return true;
+    }
+
+    const char ***const enabled_extension_names =
+        &application->vk_enabled_instance_extension_names;
+    uint32_t *const enabled_extension_count =
+        &application->vk_enabled_instance_extension_count;
+
+    *enabled_extension_names = malloc(
+        sizeof(const char *) * extension_count
+    );
+    if (*enabled_extension_names == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for enabled "
+                "Vulkan instance extension names\n",
+            stderr
+        );
+        return false;
+    }
+
+    extension_count = 0;
+
+    const uint32_t required_extension_count =
+        application->vk_required_instance_extension_count;
+    const char *const *const required_extension_names =
+        application->vk_required_instance_extension_names;
+
+    for (uint32_t i = 0; i < required_extension_count; ++i)
+    {
+        (*enabled_extension_names)[extension_count] =
+            required_extension_names[i];
+        ++extension_count;
+    }
+
+    for (uint32_t i = 0; i < requested_extension_count; ++i)
+    {
+        if (requested_extension_names[i] != NULL)
+        {
+            (*enabled_extension_names)[extension_count] =
+                requested_extension_names[i];
+            ++extension_count;
+        }
+    }
+
+    *enabled_extension_count = extension_count;
+
+    return true;
+}
+
+void print_enabled_vulkan_instance_extensions(
+    const Application *const application
+)
+{
+    const uint32_t extension_count =
+        application->vk_enabled_instance_extension_count;
+    const char *const *const extension_names =
+        application->vk_enabled_instance_extension_names;
+
+    printf(
+        "Enabled Vulkan instance extensions [%"PRIu32"]:\n",
+        extension_count
+    );
+    for (uint32_t i = 0; i < extension_count; ++i)
+    {
+        printf("[%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
 }
