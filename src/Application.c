@@ -121,6 +121,29 @@ bool application_init(Application *const application)
     }
     print_sdl_required_vulkan_instance_extensions(application);
 
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+    const char *requested_layer_names[1] = {
+        "VK_LAYER_KHRONOS_validation"
+    };
+    const uint32_t requested_layer_count = 1;
+#else
+    const char **const requested_layer_names = NULL;
+    const uint32_t requested_layer_count = 0;
+#endif
+
+    if (
+        !init_enabled_vulkan_instance_layers(
+            application,
+            requested_layer_names,
+            requested_layer_count
+        )
+    )
+    {
+        application_destroy(application);
+        return false;
+    }
+    print_enabled_vulkan_instance_layers(application);
+
     return true;
 }
 
