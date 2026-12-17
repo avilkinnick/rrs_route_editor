@@ -49,6 +49,16 @@ static bool is_vulkan_instance_extension_available(
     const char *const extension_name
 );
 
+static bool init_enabled_vulkan_instance_layers(
+    Application *const application,
+    const char **const requested_layer_names,
+    const uint32_t requested_layer_count
+);
+
+static void print_enabled_vulkan_instance_layers(
+    const Application *const application
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -195,7 +205,8 @@ bool get_available_vulkan_instance_layers(Application *const application)
     if (*available_layer_names == NULL)
     {
         fputs(
-            "Failed to allocate memory for Vulkan instance layer names\n",
+            "Failed to allocate memory for available "
+                "Vulkan instance layer names\n",
             stderr
         );
         goto cleanup;
@@ -347,7 +358,7 @@ bool get_available_vulkan_instance_extensions(Application *const application)
     if (*available_extension_names == NULL)
     {
         fputs(
-            "Failed to allocate memory for "
+            "Failed to allocate memory for available "
                 "Vulkan instance extension names\n",
             stderr
         );
@@ -451,7 +462,13 @@ bool is_vulkan_instance_layer_available(
 
     for (uint32_t i = 0; i < available_layer_count; ++i)
     {
-        if (strcmp(layer_name, available_layer_names[i]) == 0)
+        if (
+            strncmp(
+                layer_name,
+                available_layer_names[i],
+                VK_MAX_EXTENSION_NAME_SIZE
+            ) == 0
+        )
         {
             return true;
         }
@@ -479,7 +496,13 @@ bool is_vulkan_instance_extension_available(
 
     for (uint32_t i = 0; i < available_extension_count; ++i)
     {
-        if (strcmp(extension_name, available_extension_names[i]) != 0)
+        if (
+            strncmp(
+                extension_name,
+                available_extension_names[i],
+                VK_MAX_EXTENSION_NAME_SIZE
+            ) != 0
+        )
         {
             continue;
         }
@@ -497,9 +520,10 @@ bool is_vulkan_instance_extension_available(
         for (uint32_t j = 0; j < enabled_layer_count; ++j)
         {
             if (
-                strcmp(
+                strncmp(
                     extension_providers[i],
-                    enabled_layer_names[j]
+                    enabled_layer_names[j],
+                    VK_MAX_EXTENSION_NAME_SIZE
                 ) == 0
             )
             {
@@ -523,4 +547,81 @@ bool is_vulkan_instance_extension_available(
         extension_name
     );
     return false;
+}
+
+bool init_enabled_vulkan_instance_layers(
+    Application *const application,
+    const char **const requested_layer_names,
+    const uint32_t requested_layer_count
+)
+{
+    uint32_t layer_count = 0;
+    for (uint32_t i = 0; i < requested_layer_count; ++i)
+    {
+        if (
+            is_vulkan_instance_layer_available(
+                application,
+                requested_layer_names[i]
+            )
+        )
+        {
+            ++layer_count;
+        }
+        else
+        {
+            requested_layer_names[i] = NULL;
+        }
+    }
+
+    if (layer_count == 0)
+    {
+        return true;
+    }
+
+    const char ***const enabled_layer_names =
+        &application->vk_enabled_instance_layer_names;
+    uint32_t *const enabled_layer_count =
+        &application->vk_enabled_instance_layer_count;
+
+    *enabled_layer_names = malloc(sizeof(const char *) * layer_count);
+    if (*enabled_layer_names == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for enabled "
+                "Vulkan instance layer names\n",
+            stderr
+        );
+        return false;
+    }
+
+    layer_count = 0;
+    for (uint32_t i = 0; i < requested_layer_count; ++i)
+    {
+        if (requested_layer_names[i] != NULL)
+        {
+            (*enabled_layer_names)[layer_count] = requested_layer_names[i];
+            ++layer_count;
+        }
+    }
+
+    *enabled_layer_count = layer_count;
+
+    return true;
+}
+
+void print_enabled_vulkan_instance_layers(const Application *const application)
+{
+    const uint32_t layer_count =
+        application->vk_enabled_instance_layer_count;
+    const char *const *const layer_names =
+        application->vk_enabled_instance_layer_names;
+
+    printf(
+        "Enabled Vulkan instance layers [%"PRIu32"]:\n",
+        layer_count
+    );
+    for (uint32_t i = 0; i < layer_count; ++i)
+    {
+        printf("[%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
+    }
 }

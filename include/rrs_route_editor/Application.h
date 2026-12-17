@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#define RRS_ROUTE_EDITOR_DEBUG
+
 typedef struct SDL_Window SDL_Window;
 typedef char VkExtensionName[VK_MAX_EXTENSION_NAME_SIZE];
 typedef char VkLayerName[VK_MAX_EXTENSION_NAME_SIZE];
