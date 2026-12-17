@@ -35,6 +35,8 @@ typedef struct Application
 #ifdef RRS_ROUTE_EDITOR_DEBUG
     VkDebugUtilsMessengerEXT vk_debug_messenger;
 #endif
+    VkPhysicalDevice *vk_physical_devices;
+    uint32_t vk_physical_device_count;
 } Application;
 
 bool application_init(Application *const application);

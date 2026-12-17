@@ -269,11 +269,40 @@ bool application_init(Application *const application)
     }
 #endif
 
+    vkEnumeratePhysicalDevices(
+        application->vk_instance,
+        &application->vk_physical_device_count,
+        NULL
+    );
+
+    application->vk_physical_devices = malloc(
+        sizeof(VkPhysicalDevice) * application->vk_physical_device_count
+    );
+    if (application->vk_physical_devices == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for Vulkan physical devices\n",
+            stderr
+        );
+        application_destroy(application);
+        return false;
+    }
+
+    vkEnumeratePhysicalDevices(
+        application->vk_instance,
+        &application->vk_physical_device_count,
+        application->vk_physical_devices
+    );
+
     return true;
 }
 
 void application_destroy(Application *const application)
 {
+    application->vk_physical_device_count = 0;
+    free(application->vk_physical_devices);
+    application->vk_physical_devices = NULL;
+
 #ifdef RRS_ROUTE_EDITOR_DEBUG
     if (
         (vkDestroyDebugUtilsMessengerEXT != NULL) &&
