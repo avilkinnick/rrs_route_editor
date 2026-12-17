@@ -39,6 +39,11 @@ static void print_sdl_required_vulkan_instance_extensions(
     const Application *const application
 );
 
+static bool is_vulkan_instance_layer_available(
+    const Application *const application,
+    const char *const layer_name
+);
+
 static bool is_vulkan_instance_extension_available(
     const Application *const application,
     const char *const extension_name
@@ -105,12 +110,6 @@ bool application_init(Application *const application)
         return false;
     }
     print_sdl_required_vulkan_instance_extensions(application);
-
-    // Temp
-    for (uint32_t i = 0; i < application->vk_required_instance_extension_count; ++i)
-    {
-        is_vulkan_instance_extension_available(application, application->vk_required_instance_extension_names[i]);
-    }
 
     return true;
 }
@@ -438,6 +437,32 @@ void print_sdl_required_vulkan_instance_extensions(
     {
         printf("[%"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
+}
+
+bool is_vulkan_instance_layer_available(
+    const Application *const application,
+    const char *const layer_name
+)
+{
+    const uint32_t available_layer_count =
+        application->vk_available_instance_layer_count;
+    const VkLayerName *const available_layer_names =
+        application->vk_available_instance_layer_names;
+
+    for (uint32_t i = 0; i < available_layer_count; ++i)
+    {
+        if (strcmp(layer_name, available_layer_names[i]) == 0)
+        {
+            return true;
+        }
+    }
+
+    fprintf(
+        stderr,
+        "Vulkan instance layer \"%s\" is not available\n",
+        layer_name
+    );
+    return false;
 }
 
 bool is_vulkan_instance_extension_available(
