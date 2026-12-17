@@ -947,28 +947,17 @@ VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_messenger_callback(
         fputs("[ERROR]  ", stdout);
     }
 
-    switch (messageTypes)
+    if (messageTypes & VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT)
     {
-        case VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT:
-        {
-            fputs("[GENERAL]    ", stdout);
-            break;
-        }
-        case VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT:
-        {
-            fputs("[VALIDATION] ", stdout);
-            break;
-        }
-        case VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT:
-        {
-            fputs("[PERFORMANCE]", stdout);
-            break;
-        }
-        default:
-        {
-            fputs("[WRONG_TYPE] ", stdout);
-            break;
-        }
+        fputs("[GENERAL]    ", stdout);
+    }
+    if (messageTypes & VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT)
+    {
+        fputs("[VALIDATION] ", stdout);
+    }
+    if (messageTypes & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT)
+    {
+        fputs("[PERFORMANCE]", stdout);
     }
 
     printf(" %s\n", pCallbackData->pMessage);
