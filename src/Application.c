@@ -252,11 +252,43 @@ bool application_init(Application *const application)
         return false;
     }
 
+    volkLoadInstance(application->vk_instance);
+
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+    if (
+        vkCreateDebugUtilsMessengerEXT(
+            application->vk_instance,
+            &vk_debug_messenger_create_info,
+            NULL,
+            &application->vk_debug_messenger
+        ) != VK_SUCCESS
+    )
+    {
+        application_destroy(application);
+        return false;
+    }
+#endif
+
     return true;
 }
 
 void application_destroy(Application *const application)
 {
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+    if (
+        (vkDestroyDebugUtilsMessengerEXT != NULL) &&
+        (application->vk_instance != NULL)
+    )
+    {
+        vkDestroyDebugUtilsMessengerEXT(
+            application->vk_instance,
+            application->vk_debug_messenger,
+            NULL
+        );
+        application->vk_debug_messenger = NULL;
+    }
+#endif
+
     if (vkDestroyInstance != NULL)
     {
         vkDestroyInstance(application->vk_instance, NULL);

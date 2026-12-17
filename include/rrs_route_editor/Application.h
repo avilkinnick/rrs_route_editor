@@ -32,6 +32,9 @@ typedef struct Application
     uint32_t vk_enabled_instance_extension_count;
 
     VkInstance vk_instance;
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+    VkDebugUtilsMessengerEXT vk_debug_messenger;
+#endif
 } Application;
 
 bool application_init(Application *const application);
