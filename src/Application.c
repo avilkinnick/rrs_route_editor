@@ -73,6 +73,13 @@ static void print_enabled_vulkan_instance_extensions(
     const Application *const application
 );
 
+static VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_messenger_callback(
+    VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+    VkDebugUtilsMessageTypeFlagsEXT messageTypes,
+    const VkDebugUtilsMessengerCallbackDataEXT *pCallbackData,
+    void *pUserData
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -187,11 +194,75 @@ bool application_init(Application *const application)
     }
     print_enabled_vulkan_instance_extensions(application);
 
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+    const VkDebugUtilsMessengerCreateInfoEXT vk_debug_messenger_create_info = {
+        .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
+        .pNext = NULL,
+        .flags = 0,
+        .messageSeverity =
+            VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
+            VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT |
+            VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
+            VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
+        .messageType =
+            VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
+            VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
+            VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
+        .pfnUserCallback = vk_debug_messenger_callback,
+        .pUserData = NULL
+    };
+#endif
+
+    const VkApplicationInfo vk_application_info = {
+        .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
+        .pNext = NULL,
+        .pApplicationName = "RRS Route Editor",
+        .applicationVersion = 1,
+        .pEngineName = NULL,
+        .engineVersion = 0,
+        .apiVersion = VK_API_VERSION_1_0
+    };
+
+    const VkInstanceCreateInfo vk_instance_create_info = {
+        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+#ifdef RRS_ROUTE_EDITOR_DEBUG
+        .pNext = &vk_debug_messenger_create_info,
+#else
+        .pNext = NULL,
+#endif
+        .flags = 0,
+        .pApplicationInfo = &vk_application_info,
+        .enabledLayerCount = application->vk_enabled_instance_layer_count,
+        .ppEnabledLayerNames = application->vk_enabled_instance_layer_names,
+        .enabledExtensionCount =
+            application->vk_enabled_instance_extension_count,
+        .ppEnabledExtensionNames =
+            application->vk_enabled_instance_extension_names
+    };
+
+    if (
+        vkCreateInstance(
+            &vk_instance_create_info,
+            NULL,
+            &application->vk_instance
+        ) != VK_SUCCESS
+    )
+    {
+        application_destroy(application);
+        return false;
+    }
+
     return true;
 }
 
 void application_destroy(Application *const application)
 {
+    if (vkDestroyInstance != NULL)
+    {
+        vkDestroyInstance(application->vk_instance, NULL);
+        application->vk_instance = NULL;
+    }
+
     application->vk_enabled_instance_extension_count = 0;
     free(application->vk_enabled_instance_extension_names);
     application->vk_enabled_instance_extension_names = NULL;
@@ -471,7 +542,7 @@ void print_available_vulkan_instance_extensions(
         printf("[%3"PRIu32"]: \"%s\"", i, extension_names[i]);
         if (extension_providers[i] != NULL)
         {
-            printf(" (\"%s\")", extension_providers[i]);
+            printf(" (Layer: \"%s\")", extension_providers[i]);
         }
         putc('\n', stdout);
     }
@@ -816,4 +887,59 @@ void print_enabled_vulkan_instance_extensions(
     {
         printf("[%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
+}
+
+VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_messenger_callback(
+    VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+    VkDebugUtilsMessageTypeFlagsEXT messageTypes,
+    const VkDebugUtilsMessengerCallbackDataEXT *pCallbackData,
+    void *pUserData
+)
+{
+    (void)pUserData;
+
+    if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT)
+    {
+        fputs("[VERBOSE]", stdout);
+    }
+    if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT)
+    {
+        fputs("[INFO]   ", stdout);
+    }
+    if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
+    {
+        fputs("[WARNING]", stdout);
+    }
+    if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
+    {
+        fputs("[ERROR]  ", stdout);
+    }
+
+    switch (messageTypes)
+    {
+        case VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT:
+        {
+            fputs("[GENERAL]    ", stdout);
+            break;
+        }
+        case VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT:
+        {
+            fputs("[VALIDATION] ", stdout);
+            break;
+        }
+        case VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT:
+        {
+            fputs("[PERFORMANCE]", stdout);
+            break;
+        }
+        default:
+        {
+            fputs("[WRONG_TYPE] ", stdout);
+            break;
+        }
+    }
+
+    printf(" %s\n", pCallbackData->pMessage);
+
+    return VK_FALSE;
 }

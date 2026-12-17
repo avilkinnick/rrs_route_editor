@@ -30,6 +30,8 @@ typedef struct Application
     uint32_t vk_enabled_instance_layer_count;
     const char **vk_enabled_instance_extension_names;
     uint32_t vk_enabled_instance_extension_count;
+
+    VkInstance vk_instance;
 } Application;
 
 bool application_init(Application *const application);
