@@ -80,6 +80,8 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_messenger_callback(
     void *pUserData
 );
 
+static bool get_vulkan_physical_devices(Application *const application);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -269,30 +271,11 @@ bool application_init(Application *const application)
     }
 #endif
 
-    vkEnumeratePhysicalDevices(
-        application->vk_instance,
-        &application->vk_physical_device_count,
-        NULL
-    );
-
-    application->vk_physical_devices = malloc(
-        sizeof(VkPhysicalDevice) * application->vk_physical_device_count
-    );
-    if (application->vk_physical_devices == NULL)
+    if (!get_vulkan_physical_devices(application))
     {
-        fputs(
-            "Failed to allocate memory for Vulkan physical devices\n",
-            stderr
-        );
         application_destroy(application);
         return false;
     }
-
-    vkEnumeratePhysicalDevices(
-        application->vk_instance,
-        &application->vk_physical_device_count,
-        application->vk_physical_devices
-    );
 
     return true;
 }
@@ -992,4 +975,39 @@ VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_messenger_callback(
     printf(" %s\n", pCallbackData->pMessage);
 
     return VK_FALSE;
+}
+
+bool get_vulkan_physical_devices(Application *const application)
+{
+    const VkInstance vk_instance = application->vk_instance;
+    uint32_t *const physical_device_count =
+        &application->vk_physical_device_count;
+    VkPhysicalDevice **const physical_devices =
+        &application->vk_physical_devices;
+
+    vkEnumeratePhysicalDevices(
+        vk_instance,
+        physical_device_count,
+        NULL
+    );
+
+    *physical_devices = malloc(
+        sizeof(VkPhysicalDevice) * *physical_device_count
+    );
+    if (*physical_devices == NULL)
+    {
+        fputs(
+            "Failed to allocate memory for Vulkan physical devices\n",
+            stderr
+        );
+        return false;
+    }
+
+    vkEnumeratePhysicalDevices(
+        vk_instance,
+        physical_device_count,
+        *physical_devices
+    );
+
+    return true;
 }
