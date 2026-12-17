@@ -49,6 +49,10 @@ static bool is_vulkan_instance_extension_available(
     const char *const extension_name
 );
 
+static bool are_required_vulkan_instance_extensions_available(
+    const Application *const application
+);
+
 static bool init_enabled_vulkan_instance_layers(
     Application *const application,
     const char **const requested_layer_names,
@@ -120,6 +124,12 @@ bool application_init(Application *const application)
         return false;
     }
     print_sdl_required_vulkan_instance_extensions(application);
+
+    if (!are_required_vulkan_instance_extensions_available(application))
+    {
+        application_destroy(application);
+        return false;
+    }
 
 #ifdef RRS_ROUTE_EDITOR_DEBUG
     const char *requested_layer_names[1] = {
@@ -570,6 +580,33 @@ bool is_vulkan_instance_extension_available(
         extension_name
     );
     return false;
+}
+
+bool are_required_vulkan_instance_extensions_available(
+    const Application *const application
+)
+{
+    bool result = true;
+
+    const uint32_t required_extension_count =
+        application->vk_required_instance_extension_count;
+    const char *const *const required_extension_names =
+        application->vk_required_instance_extension_names;
+
+    for (uint32_t i = 0; i < required_extension_count; ++i)
+    {
+        if (
+            !is_vulkan_instance_extension_available(
+                application,
+                required_extension_names[i]
+            )
+        )
+        {
+            result = false;
+        }
+    }
+
+    return result;
 }
 
 bool init_enabled_vulkan_instance_layers(
