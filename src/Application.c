@@ -82,6 +82,10 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_messenger_callback(
 
 static bool get_vulkan_physical_devices(Application *const application);
 
+static void print_vulkan_physical_devices(
+    const Application *const application
+);
+
 bool application_init(Application *const application)
 {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
@@ -276,6 +280,7 @@ bool application_init(Application *const application)
         application_destroy(application);
         return false;
     }
+    print_vulkan_physical_devices(application);
 
     return true;
 }
@@ -1010,4 +1015,26 @@ bool get_vulkan_physical_devices(Application *const application)
     );
 
     return true;
+}
+
+void print_vulkan_physical_devices(const Application *const application)
+{
+    const uint32_t physical_device_count =
+        application->vk_physical_device_count;
+    const VkPhysicalDevice *const physical_devices =
+        application->vk_physical_devices;
+
+    printf(
+        "Vulkan physical devices [%"PRIu32"]:\n",
+        physical_device_count
+    );
+    for (uint32_t i = 0; i < physical_device_count; ++i)
+    {
+        VkPhysicalDeviceProperties properties;
+        vkGetPhysicalDeviceProperties(
+            physical_devices[i],
+            &properties
+        );
+        printf("[%2"PRIu32"]: \"%s\"\n", i, properties.deviceName);
+    }
 }
