@@ -294,7 +294,8 @@ void application_destroy(Application *const application)
 #ifdef RRS_ROUTE_EDITOR_DEBUG
     if (
         (vkDestroyDebugUtilsMessengerEXT != NULL) &&
-        (application->vk_instance != NULL)
+        (application->vk_instance != NULL) &&
+        (application->vk_debug_messenger != NULL)
     )
     {
         vkDestroyDebugUtilsMessengerEXT(
@@ -306,7 +307,7 @@ void application_destroy(Application *const application)
     }
 #endif
 
-    if (vkDestroyInstance != NULL)
+    if ((vkDestroyInstance != NULL) && (application->vk_instance != NULL))
     {
         vkDestroyInstance(application->vk_instance, NULL);
         application->vk_instance = NULL;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SETTINGS>
+    <WINDOW>
+        <WIDTH>800</WIDTH>
+        <HEIGHT>600</HEIGHT>
+        <FULLSCREEN>0</FULLSCREEN>
+        <BORDERLESS>0</BORDERLESS>
+    </WINDOW>
+    <DEBUG>1</DEBUG>
+</SETTINGS>
