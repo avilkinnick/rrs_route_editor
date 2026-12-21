@@ -2,19 +2,26 @@
 
 #include <libxml/parser.h>
 #include <libxml/tree.h>
+#include <libxml/xmlversion.h>
 
 #include <stdbool.h>
 
-bool settings_init(Settings *const settings)
+bool settings_read(Settings *const settings, const char *const path)
 {
-    settings->doc = xmlReadFile(
-        "settings.xml",
-        NULL,
-        0
-    );
+    LIBXML_TEST_VERSION
+
+    settings->doc = xmlReadFile(path, NULL, 0);
     if (settings->doc == NULL)
     {
-        fputs("Failed to open \"settings.xml\"\n", stderr);
+        fprintf(stderr, "Failed to open \"%s\"\n", path);
+        settings_destroy(settings);
+        return false;
+    }
+
+    xmlNodePtr root = xmlDocGetRootElement(settings->doc);
+    if (root == NULL)
+    {
+        fprintf(stderr, "\"%s\" is empty\n", stderr);
         settings_destroy(settings);
         return false;
     }

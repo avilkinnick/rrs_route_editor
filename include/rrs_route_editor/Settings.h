@@ -14,7 +14,7 @@ typedef struct Settings
     WindowSettings window_settings;
 } Settings;
 
-bool settings_init(Settings *const settings);
+bool settings_read(Settings *const settings, const char *const path);
 
 void settings_destroy(Settings *const settings);
 

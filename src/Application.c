@@ -89,7 +89,7 @@ static void print_vulkan_physical_devices(
 
 bool application_init(Application *const application)
 {
-    if (!settings_init(&application->settings))
+    if (!settings_read(&application->settings, "settings.xml"))
     {
         application_destroy(application);
         return false;
