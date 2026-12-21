@@ -21,7 +21,7 @@ bool settings_read(Settings *const settings, const char *const path)
     xmlNodePtr root = xmlDocGetRootElement(settings->doc);
     if (root == NULL)
     {
-        fprintf(stderr, "\"%s\" is empty\n", stderr);
+        fprintf(stderr, "\"%s\" is empty\n", path);
         settings_destroy(settings);
         return false;
     }
