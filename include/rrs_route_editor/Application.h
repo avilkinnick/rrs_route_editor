@@ -3,6 +3,8 @@
 
 #include <volk.h>
 
+#include "rrs_route_editor/Settings.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -14,6 +16,8 @@ typedef char VkLayerName[VK_MAX_EXTENSION_NAME_SIZE];
 
 typedef struct Application
 {
+    Settings settings;
+
     bool is_vulkan_loader_library_loaded;
     SDL_Window *window;
 

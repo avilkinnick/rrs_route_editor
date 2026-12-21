@@ -3,9 +3,19 @@
 
 #include "rrs_route_editor/WindowSettings.h"
 
+#include <stdbool.h>
+
+typedef struct _xmlDoc *xmlDocPtr;
+
 typedef struct Settings
 {
+    xmlDocPtr doc;
+
     WindowSettings window_settings;
 } Settings;
+
+bool settings_init(Settings *const settings);
+
+void settings_destroy(Settings *const settings);
 
 #endif // RRS_ROUTE_EDITOR_SETTINGS_H

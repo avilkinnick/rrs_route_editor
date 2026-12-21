@@ -1,6 +1,7 @@
 #include <volk.h>
 
 #include "rrs_route_editor/Application.h"
+#include "rrs_route_editor/Settings.h"
 
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
@@ -88,6 +89,12 @@ static void print_vulkan_physical_devices(
 
 bool application_init(Application *const application)
 {
+    if (!settings_init(&application->settings))
+    {
+        application_destroy(application);
+        return false;
+    }
+
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
     {
         fputs("Failed to initialize SDL\n", stderr);
@@ -347,6 +354,8 @@ void application_destroy(Application *const application)
     }
 
     SDL_Quit();
+
+    settings_destroy(&application->settings);
 }
 
 bool get_available_vulkan_instance_layers(Application *const application)
