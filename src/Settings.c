@@ -2,9 +2,12 @@
 
 #include <libxml/parser.h>
 #include <libxml/tree.h>
+#include <libxml/xmlstring.h>
 #include <libxml/xmlversion.h>
 
 #include <stdbool.h>
+
+static xmlNodePtr xml_find_node(const xmlNodePtr node, const char *const name);
 
 bool settings_read(Settings *const settings, const char *const path)
 {
@@ -36,4 +39,26 @@ void settings_destroy(Settings *const settings)
         xmlFreeDoc(settings->doc);
         settings->doc = NULL;
     }
+}
+
+xmlNodePtr xml_find_node(const xmlNodePtr node, const char *const name)
+{
+    for (xmlNodePtr curr = node; curr != NULL; curr = curr->next)
+    {
+        if (
+            (curr->type == XML_ELEMENT_NODE) &&
+            xmlStrEqual(BAD_CAST name, curr->name)
+        )
+        {
+            return curr;
+        }
+
+        const xmlNodePtr found = xml_find_node(curr->children, name);
+        if (found != NULL)
+        {
+            return found;
+        }
+    }
+
+    return NULL;
 }
