@@ -94,6 +94,7 @@ bool application_init(Application *const application)
         application_destroy(application);
         return false;
     }
+    return true;
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
     {

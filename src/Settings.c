@@ -1,13 +1,20 @@
 #include "rrs_route_editor/Settings.h"
 
+#include "rrs_route_editor/WindowSettings.h"
+#include "rrs_route_editor/xml_funcs.h"
+
 #include <libxml/parser.h>
 #include <libxml/tree.h>
-#include <libxml/xmlstring.h>
 #include <libxml/xmlversion.h>
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
 
-static xmlNodePtr xml_find_node(const xmlNodePtr node, const char *const name);
+void settings_init_default(Settings *const settings)
+{
+    window_settings_init_default(&settings->window_settings);
+}
 
 bool settings_read(Settings *const settings, const char *const path)
 {
@@ -29,36 +36,19 @@ bool settings_read(Settings *const settings, const char *const path)
         return false;
     }
 
+    xmlNodePtr window_node = xml_find_node(root, "WINDOW");
+    window_settings_read(&settings->window_settings, window_node);
+
     return true;
 }
 
 void settings_destroy(Settings *const settings)
 {
+    window_settings_destroy(&settings->window_settings);
+
     if (settings->doc != NULL)
     {
         xmlFreeDoc(settings->doc);
         settings->doc = NULL;
     }
-}
-
-xmlNodePtr xml_find_node(const xmlNodePtr node, const char *const name)
-{
-    for (xmlNodePtr curr = node; curr != NULL; curr = curr->next)
-    {
-        if (
-            (curr->type == XML_ELEMENT_NODE) &&
-            xmlStrEqual(BAD_CAST name, curr->name)
-        )
-        {
-            return curr;
-        }
-
-        const xmlNodePtr found = xml_find_node(curr->children, name);
-        if (found != NULL)
-        {
-            return found;
-        }
-    }
-
-    return NULL;
 }

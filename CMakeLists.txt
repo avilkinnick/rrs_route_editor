@@ -19,6 +19,8 @@ target_sources(rrs_route_editor
         src/Application.c
         src/main.c
         src/Settings.c
+        src/WindowSettings.c
+        src/xml_funcs.c
 
     PRIVATE
         FILE_SET HEADERS
@@ -28,6 +30,7 @@ target_sources(rrs_route_editor
             include/rrs_route_editor/Application.h
             include/rrs_route_editor/Settings.h
             include/rrs_route_editor/WindowSettings.h
+            include/rrs_route_editor/xml_funcs.h
 )
 
 target_link_libraries(rrs_route_editor PRIVATE
