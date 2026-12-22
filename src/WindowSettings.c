@@ -18,8 +18,8 @@ void window_settings_init_default(WindowSettings *const window_settings)
 }
 
 void window_settings_read(
-    WindowSettings *const window_settings,
-    const xmlNodePtr window_node
+    WindowSettings *const restrict window_settings,
+    const xmlNodePtr restrict window_node
 )
 {
     xmlNodePtr width_node = xml_find_node(window_node, "WIDTH");

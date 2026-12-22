@@ -16,7 +16,10 @@ typedef struct Settings
 
 void settings_init_default(Settings *const settings);
 
-bool settings_read(Settings *const settings, const char *const path);
+bool settings_read(
+    Settings *const restrict settings,
+    const char *const restrict path
+);
 
 void settings_destroy(Settings *const settings);
 

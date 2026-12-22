@@ -16,7 +16,10 @@ void settings_init_default(Settings *const settings)
     window_settings_init_default(&settings->window_settings);
 }
 
-bool settings_read(Settings *const settings, const char *const path)
+bool settings_read(
+    Settings *const restrict settings,
+    const char *const restrict path
+)
 {
     LIBXML_TEST_VERSION
 

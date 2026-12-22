@@ -41,13 +41,13 @@ static void print_sdl_required_vulkan_instance_extensions(
 );
 
 static bool is_vulkan_instance_layer_available(
-    const Application *const application,
-    const char *const layer_name
+    const Application *const restrict application,
+    const char *const restrict layer_name
 );
 
 static bool is_vulkan_instance_extension_available(
-    const Application *const application,
-    const char *const extension_name
+    const Application *const restrict application,
+    const char *const restrict extension_name
 );
 
 static bool are_required_vulkan_instance_extensions_available(
@@ -55,8 +55,8 @@ static bool are_required_vulkan_instance_extensions_available(
 );
 
 static bool init_enabled_vulkan_instance_layers(
-    Application *const application,
-    const char **const requested_layer_names,
+    Application *const restrict application,
+    const char **const restrict requested_layer_names,
     const uint32_t requested_layer_count
 );
 
@@ -65,8 +65,8 @@ static void print_enabled_vulkan_instance_layers(
 );
 
 static bool init_enabled_vulkan_instance_extensions(
-    Application *const application,
-    const char **const requested_extension_names,
+    Application *const restrict application,
+    const char **const restrict requested_extension_names,
     const uint32_t requested_extension_count
 );
 
@@ -648,8 +648,8 @@ void print_sdl_required_vulkan_instance_extensions(
 }
 
 bool is_vulkan_instance_layer_available(
-    const Application *const application,
-    const char *const layer_name
+    const Application *const restrict application,
+    const char *const restrict layer_name
 )
 {
     const uint32_t available_layer_count =
@@ -680,8 +680,8 @@ bool is_vulkan_instance_layer_available(
 }
 
 bool is_vulkan_instance_extension_available(
-    const Application *const application,
-    const char *const extension_name
+    const Application *const restrict application,
+    const char *const restrict extension_name
 )
 {
     const uint32_t available_extension_count =
@@ -774,8 +774,8 @@ bool are_required_vulkan_instance_extensions_available(
 }
 
 bool init_enabled_vulkan_instance_layers(
-    Application *const application,
-    const char **const requested_layer_names,
+    Application *const restrict application,
+    const char **const restrict requested_layer_names,
     const uint32_t requested_layer_count
 )
 {
@@ -853,8 +853,8 @@ void print_enabled_vulkan_instance_layers(const Application *const application)
 }
 
 bool init_enabled_vulkan_instance_extensions(
-    Application *const application,
-    const char **const requested_extension_names,
+    Application *const restrict application,
+    const char **const restrict requested_extension_names,
     const uint32_t requested_extension_count
 )
 {

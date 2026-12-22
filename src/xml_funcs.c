@@ -8,7 +8,10 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-xmlNodePtr xml_find_node(const xmlNodePtr node, const char *const name)
+xmlNodePtr xml_find_node(
+    const xmlNodePtr restrict node,
+    const char *const restrict name
+)
 {
     for (xmlNodePtr curr = node; curr != NULL; curr = curr->next)
     {
@@ -30,7 +33,7 @@ xmlNodePtr xml_find_node(const xmlNodePtr node, const char *const name)
     return NULL;
 }
 
-bool xml_read_int(const xmlNodePtr node, int *const out)
+bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
 {
     const xmlChar *const xml_content = xmlNodeGetContent(node);
     if (xml_content == NULL)
