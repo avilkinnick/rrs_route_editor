@@ -3,9 +3,10 @@
 #include <libxml/tree.h>
 #include <libxml/xmlstring.h>
 
-#include <errno.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 xmlNodePtr xml_find_node(
@@ -35,33 +36,29 @@ xmlNodePtr xml_find_node(
 
 bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
 {
+    const char *const node_name = (const char *)(node->name);
+
     const xmlChar *const xml_content = xmlNodeGetContent(node);
     if (xml_content == NULL)
     {
         fprintf(
             stderr,
             "Failed to get content of node \"%s\"\n",
-            (char *)node->name
+            node_name
         );
         return false;
     }
 
     const char *const content = (const char *)xml_content;
     char *end = NULL;
-    errno = 0;
     const long temp = strtol(content, &end, 10);
 
     if (end == content)
     {
-        fprintf(stderr, "No digits found in \"%s\"\n", content);
-        return false;
-    }
-
-    if (errno == ERANGE)
-    {
         fprintf(
             stderr,
-            "Range error occured in \"%s\"\n",
+            "No digits found in node \"%s\": \"%s\"\n",
+            node_name,
             content
         );
         return false;
@@ -71,7 +68,8 @@ bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
     {
         fprintf(
             stderr,
-            "Extra symbols after number in \"%s\"\n",
+            "Extra symbols after number in node \"%s\": \"%s\"\n",
+            node_name,
             content
         );
         return false;
@@ -79,7 +77,12 @@ bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
 
     if ((temp <= INT_MIN) || (temp >= INT_MAX))
     {
-        fprintf(stderr, "%ld is not in int range\n", temp);
+        fprintf(
+            stderr,
+            "Int range error occured in node \"%s\": \"%s\"\n",
+            node_name,
+            content
+        );
         return false;
     }
 
