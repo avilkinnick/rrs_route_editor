@@ -1,8 +1,10 @@
 #include "rrs_route_editor/xml_funcs.h"
 
 #include <libxml/tree.h>
+#include <libxml/xmlmemory.h>
 #include <libxml/xmlstring.h>
 
+#include <errno.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -10,21 +12,21 @@
 #include <stdlib.h>
 
 xmlNodePtr xml_find_node(
-    const xmlNodePtr restrict node,
+    const xmlNodePtr restrict parent,
     const char *const restrict name
 )
 {
-    for (xmlNodePtr curr = node; curr != NULL; curr = curr->next)
+    for (xmlNodePtr node = parent; node != NULL; node = node->next)
     {
         if (
-            (curr->type == XML_ELEMENT_NODE) &&
-            xmlStrEqual(BAD_CAST name, curr->name)
+            (node->type == XML_ELEMENT_NODE) &&
+            xmlStrEqual(BAD_CAST name, node->name)
         )
         {
-            return curr;
+            return node;
         }
 
-        const xmlNodePtr found = xml_find_node(curr->children, name);
+        const xmlNodePtr found = xml_find_node(node->children, name);
         if (found != NULL)
         {
             return found;
@@ -36,9 +38,11 @@ xmlNodePtr xml_find_node(
 
 bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
 {
+    bool result = false;
+
     const char *const node_name = (const char *)(node->name);
 
-    const xmlChar *const xml_content = xmlNodeGetContent(node);
+    xmlChar *xml_content = xmlNodeGetContent(node);
     if (xml_content == NULL)
     {
         fprintf(
@@ -46,11 +50,12 @@ bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
             "Failed to get content of node \"%s\"\n",
             node_name
         );
-        return false;
+        goto cleanup;
     }
 
     const char *const content = (const char *)xml_content;
     char *end = NULL;
+    errno = 0;
     const long temp = strtol(content, &end, 10);
 
     if (end == content)
@@ -61,7 +66,18 @@ bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
             node_name,
             content
         );
-        return false;
+        goto cleanup;
+    }
+
+    if (errno == ERANGE)
+    {
+        fprintf(
+            stderr,
+            "Long range error occured in node \"%s\": \"%s\"\n",
+            node_name,
+            content
+        );
+        goto cleanup;
     }
 
     if (*end != '\0')
@@ -72,10 +88,10 @@ bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
             node_name,
             content
         );
-        return false;
+        goto cleanup;
     }
 
-    if ((temp <= INT_MIN) || (temp >= INT_MAX))
+    if ((temp < INT_MIN) || (temp > INT_MAX))
     {
         fprintf(
             stderr,
@@ -83,9 +99,59 @@ bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
             node_name,
             content
         );
-        return false;
+        goto cleanup;
     }
 
     *out = (int)temp;
-    return true;
+    result = true;
+
+cleanup:
+    if (xml_content != NULL)
+    {
+        xmlFree(xml_content);
+        xml_content = NULL;
+    }
+
+    return result;
+}
+
+bool xml_find_and_read_int(
+    const xmlNodePtr restrict parent,
+    const char *const restrict name,
+    int *const restrict out
+)
+{
+    const char *const parent_name = (const char *)(parent->name);
+
+    const xmlNodePtr node = xml_find_node(parent, name);
+    if (node == NULL)
+    {
+        fprintf(
+            stderr,
+            "Failed to find %s setting \"%s\"\n",
+            parent_name,
+            name
+        );
+        return false;
+    }
+    else
+    {
+        return xml_read_int(node, out);
+    }
+}
+
+bool xml_find_and_read_bool(
+    const xmlNodePtr restrict parent,
+    const char *const restrict name,
+    bool *const restrict out
+)
+{
+    int temp = 0;
+    if (xml_find_and_read_int(parent, name, &temp))
+    {
+        *out = (bool)temp;
+        return true;
+    }
+
+    return false;
 }

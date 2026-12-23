@@ -14,6 +14,7 @@
 void settings_init_default(Settings *const settings)
 {
     window_settings_init_default(&settings->window_settings);
+    settings->debug = true;
 }
 
 bool settings_read(
@@ -39,14 +40,23 @@ bool settings_read(
         return false;
     }
 
-    xmlNodePtr window_node = xml_find_node(root, "WINDOW");
-    window_settings_read(&settings->window_settings, window_node);
+    const xmlNodePtr window_node = xml_find_node(root, "WINDOW");
+    if (window_node != NULL)
+    {
+        window_settings_read(
+            &settings->window_settings,
+            window_node
+        );
+    }
+
+    xml_find_and_read_bool(root, "DEBUG", &settings->debug);
 
     return true;
 }
 
 void settings_destroy(Settings *const settings)
 {
+    settings->debug = false;
     window_settings_destroy(&settings->window_settings);
 
     if (settings->doc != NULL)

@@ -89,12 +89,8 @@ static void print_vulkan_physical_devices(
 
 bool application_init(Application *const application)
 {
-    if (!settings_read(&application->settings, "settings.xml"))
-    {
-        application_destroy(application);
-        return false;
-    }
-    return true;
+    settings_init_default(&application->settings);
+    settings_read(&application->settings, "settings.xml");
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
     {
