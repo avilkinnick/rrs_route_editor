@@ -65,3 +65,10 @@ void settings_destroy(Settings *const settings)
         settings->doc = NULL;
     }
 }
+
+void settings_print(const Settings *const settings)
+{
+    puts("Settings:");
+    window_settings_print(&settings->window_settings);
+    printf("    Debug: %d\n", (int)settings->debug);
+}

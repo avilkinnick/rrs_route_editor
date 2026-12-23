@@ -22,4 +22,6 @@ void window_settings_read(
 
 void window_settings_destroy(WindowSettings *const window_settings);
 
+void window_settings_print(const WindowSettings *const window_settings);
+
 #endif // RRS_ROUTE_EDITOR_WINDOW_SETTINGS_H

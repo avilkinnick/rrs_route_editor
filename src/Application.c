@@ -91,6 +91,7 @@ bool application_init(Application *const application)
 {
     settings_init_default(&application->settings);
     settings_read(&application->settings, "settings.xml");
+    settings_print(&application->settings);
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
     {

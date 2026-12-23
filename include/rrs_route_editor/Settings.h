@@ -24,7 +24,6 @@ bool settings_read(
 
 void settings_destroy(Settings *const settings);
 
-// TODO
-// void settings_print(const Settings *const settings);
+void settings_print(const Settings *const settings);
 
 #endif // RRS_ROUTE_EDITOR_SETTINGS_H
