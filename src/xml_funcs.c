@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 xmlNodePtr xml_find_node(
     const xmlNodePtr restrict parent,
@@ -128,9 +129,9 @@ bool xml_find_and_read_int(
     {
         fprintf(
             stderr,
-            "Failed to find %s setting \"%s\"\n",
-            parent_name,
-            name
+            "Failed to find node \"%s\" in node \"%s\"\n",
+            name,
+            parent_name
         );
         return false;
     }
@@ -154,4 +155,57 @@ bool xml_find_and_read_bool(
     }
 
     return false;
+}
+
+bool xml_read_string(
+    const xmlNodePtr restrict node,
+    char *const restrict buf,
+    const size_t buf_size
+)
+{
+    const char *const node_name = (const char *)(node->name);
+
+    xmlChar *xml_content = xmlNodeGetContent(node);
+    if (xml_content == NULL)
+    {
+        fprintf(
+            stderr,
+            "Failed to get content of node \"%s\"\n",
+            node_name
+        );
+        return false;
+    }
+
+    strncpy(buf, (const char *)xml_content, buf_size);
+
+    xmlFree(xml_content);
+    xml_content = NULL;
+
+    return true;
+}
+
+bool xml_find_and_read_string(
+    const xmlNodePtr restrict parent,
+    const char *const restrict name,
+    char *const restrict buf,
+    const size_t buf_size
+)
+{
+    const char *const parent_name = (const char *)(parent->name);
+
+    const xmlNodePtr node = xml_find_node(parent, name);
+    if (node == NULL)
+    {
+        fprintf(
+            stderr,
+            "Failed to find node \"%s\" in node \"%s\"\n",
+            name,
+            parent_name
+        );
+        return false;
+    }
+    else
+    {
+        return xml_read_string(node, buf, buf_size);
+    }
 }

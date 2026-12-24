@@ -7,4 +7,5 @@
         <BORDERLESS>0</BORDERLESS>
     </WINDOW>
     <DEBUG>1</DEBUG>
+    <GPU_NAME></GPU_NAME>
 </SETTINGS>

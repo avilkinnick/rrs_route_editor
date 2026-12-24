@@ -1,3 +1,5 @@
+#include <volk.h>
+
 #include "rrs_route_editor/Settings.h"
 
 #include "rrs_route_editor/WindowSettings.h"
@@ -15,6 +17,7 @@ void settings_init_default(Settings *const settings)
 {
     window_settings_init_default(&settings->window_settings);
     settings->debug = true;
+    settings->gpu_name[0] = '\0';
 }
 
 bool settings_read(
@@ -54,12 +57,19 @@ bool settings_read(
     }
 
     xml_find_and_read_bool(root, "DEBUG", &settings->debug);
+    xml_find_and_read_string(
+        root,
+        "GPU_NAME",
+        settings->gpu_name,
+        VK_MAX_PHYSICAL_DEVICE_NAME_SIZE
+    );
 
     return true;
 }
 
 void settings_destroy(Settings *const settings)
 {
+    settings->gpu_name[0] = '\0';
     settings->debug = false;
     window_settings_destroy(&settings->window_settings);
 
@@ -75,4 +85,5 @@ void settings_print(const Settings *const settings)
     puts("Settings:");
     window_settings_print(&settings->window_settings);
     printf("    Debug: %d\n", (int)settings->debug);
+    printf("    GPU name: \"%s\"\n", settings->gpu_name);
 }
