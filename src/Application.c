@@ -1068,6 +1068,41 @@ void print_vulkan_physical_devices(const Application *const application)
             physical_devices[i],
             &properties
         );
+
         printf("[%2"PRIu32"]: \"%s\"\n", i, properties.deviceName);
+        fputs("    Type: ", stdout);
+        switch (properties.deviceType)
+        {
+            case VK_PHYSICAL_DEVICE_TYPE_OTHER:
+            {
+                puts("Other");
+                break;
+            }
+            case VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU:
+            {
+                puts("Integrated GPU");
+                break;
+            }
+            case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU:
+            {
+                puts("Discrete GPU");
+                break;
+            }
+            case VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU:
+            {
+                puts("Virtual GPU");
+                break;
+            }
+            case VK_PHYSICAL_DEVICE_TYPE_CPU:
+            {
+                puts("CPU");
+                break;
+            }
+            default:
+            {
+                puts("Invalid");
+                break;
+            }
+        }
     }
 }
