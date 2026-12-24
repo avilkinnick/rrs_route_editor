@@ -88,6 +88,8 @@ static void print_vulkan_physical_devices(
     const Application *const application
 );
 
+static bool pick_vulkan_physical_device(Application *const application);
+
 bool application_init(Application *const application)
 {
     settings_init_default(&application->settings);
@@ -314,11 +316,18 @@ bool application_init(Application *const application)
     }
     print_vulkan_physical_devices(application);
 
+    if (!pick_vulkan_physical_device(application))
+    {
+        application_destroy(application);
+        return false;
+    }
+
     return true;
 }
 
 void application_destroy(Application *const application)
 {
+    application->vk_physical_device = NULL;
     application->vk_physical_device_count = 0;
     free(application->vk_physical_devices);
     application->vk_physical_devices = NULL;
@@ -466,7 +475,7 @@ void print_available_vulkan_instance_layers(
     );
     for (uint32_t i = 0; i < layer_count; ++i)
     {
-        printf("[%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
+        printf("    [%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
     }
 }
 
@@ -621,7 +630,7 @@ void print_available_vulkan_instance_extensions(
     );
     for (uint32_t i = 0; i < extension_count; ++i)
     {
-        printf("[%3"PRIu32"]: \"%s\"", i, extension_names[i]);
+        printf("    [%3"PRIu32"]: \"%s\"", i, extension_names[i]);
         if (extension_providers[i] != NULL)
         {
             printf(" (Layer: \"%s\")", extension_providers[i]);
@@ -665,7 +674,7 @@ void print_sdl_required_vulkan_instance_extensions(
     printf("SDL required extensions [%"PRIu32"]:\n", extension_count);
     for (uint32_t i = 0; i < extension_count; ++i)
     {
-        printf("[%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
+        printf("    [%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
 }
 
@@ -870,7 +879,7 @@ void print_enabled_vulkan_instance_layers(const Application *const application)
     );
     for (uint32_t i = 0; i < layer_count; ++i)
     {
-        printf("[%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
+        printf("    [%2"PRIu32"]: \"%s\"\n", i, layer_names[i]);
     }
 }
 
@@ -967,7 +976,7 @@ void print_enabled_vulkan_instance_extensions(
     );
     for (uint32_t i = 0; i < extension_count; ++i)
     {
-        printf("[%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
+        printf("    [%3"PRIu32"]: \"%s\"\n", i, extension_names[i]);
     }
 }
 
@@ -1069,8 +1078,9 @@ void print_vulkan_physical_devices(const Application *const application)
             &properties
         );
 
-        printf("[%2"PRIu32"]: \"%s\"\n", i, properties.deviceName);
-        fputs("    Type: ", stdout);
+        printf("    [%2"PRIu32"]:\n", i);
+        printf("        Name: \"%s\"\n", properties.deviceName);
+        fputs("        Type: ", stdout);
         switch (properties.deviceType)
         {
             case VK_PHYSICAL_DEVICE_TYPE_OTHER:
@@ -1105,4 +1115,42 @@ void print_vulkan_physical_devices(const Application *const application)
             }
         }
     }
+}
+
+bool pick_vulkan_physical_device(Application *const application)
+{
+    const uint32_t physical_device_count =
+        application->vk_physical_device_count;
+    const VkPhysicalDevice *const physical_devices =
+        application->vk_physical_devices;
+    const char *const gpu_name = application->settings.gpu_name;
+
+    for (uint32_t i = 0; i < physical_device_count; ++i)
+    {
+        VkPhysicalDeviceProperties properties;
+        vkGetPhysicalDeviceProperties(
+            physical_devices[i],
+            &properties
+        );
+
+        if (
+            strncmp(
+                properties.deviceName,
+                gpu_name,
+                VK_MAX_PHYSICAL_DEVICE_NAME_SIZE
+            ) == 0
+        )
+        {
+            application->vk_physical_device = physical_devices[i];
+            return true;
+        }
+    }
+
+    fprintf(
+        stderr,
+        "GPU name \"%s\" is not available\n",
+        gpu_name
+    );
+    fputs("Specify valid GPU name in \"settings.xml\"\n", stderr);
+    return false;
 }
