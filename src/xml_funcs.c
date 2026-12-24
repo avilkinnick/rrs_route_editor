@@ -12,29 +12,28 @@
 #include <stdlib.h>
 #include <string.h>
 
+static xmlNodePtr xml_find_node_recursive(
+    const xmlNodePtr restrict parent,
+    const char *const restrict name
+);
+
 xmlNodePtr xml_find_node(
     const xmlNodePtr restrict parent,
     const char *const restrict name
 )
 {
-    for (xmlNodePtr node = parent; node != NULL; node = node->next)
+    const xmlNodePtr found = xml_find_node_recursive(parent, name);
+    if (found == NULL)
     {
-        if (
-            (node->type == XML_ELEMENT_NODE) &&
-            xmlStrEqual(BAD_CAST name, node->name)
-        )
-        {
-            return node;
-        }
-
-        const xmlNodePtr found = xml_find_node(node->children, name);
-        if (found != NULL)
-        {
-            return found;
-        }
+        fprintf(
+            stderr,
+            "Failed to find node \"%s\" in node \"%s\"\n",
+            name,
+            (const char *)(parent->name)
+        );
     }
 
-    return NULL;
+    return found;
 }
 
 bool xml_read_int(const xmlNodePtr restrict node, int *const restrict out)
@@ -209,4 +208,32 @@ bool xml_find_and_read_string(
     {
         return xml_read_string(node, buf, buf_size);
     }
+}
+
+xmlNodePtr xml_find_node_recursive(
+    const xmlNodePtr restrict parent,
+    const char *const restrict name
+)
+{
+    for (xmlNodePtr node = parent; node != NULL; node = node->next)
+    {
+        if (
+            (node->type == XML_ELEMENT_NODE) &&
+            xmlStrEqual(BAD_CAST name, node->name)
+        )
+        {
+            return node;
+        }
+
+        const xmlNodePtr found = xml_find_node_recursive(
+            node->children,
+            name
+        );
+        if (found != NULL)
+        {
+            return found;
+        }
+    }
+
+    return NULL;
 }
