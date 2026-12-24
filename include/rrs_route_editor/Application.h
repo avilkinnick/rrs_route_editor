@@ -8,8 +8,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define RRS_ROUTE_EDITOR_DEBUG
-
 typedef struct SDL_Window SDL_Window;
 typedef char VkExtensionName[VK_MAX_EXTENSION_NAME_SIZE];
 typedef char VkLayerName[VK_MAX_EXTENSION_NAME_SIZE];
@@ -36,9 +34,7 @@ typedef struct Application
     uint32_t vk_enabled_instance_extension_count;
 
     VkInstance vk_instance;
-#ifdef RRS_ROUTE_EDITOR_DEBUG
     VkDebugUtilsMessengerEXT vk_debug_messenger;
-#endif
     VkPhysicalDevice *vk_physical_devices;
     uint32_t vk_physical_device_count;
 } Application;

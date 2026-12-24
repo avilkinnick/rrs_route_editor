@@ -2,6 +2,7 @@
 
 #include "rrs_route_editor/Application.h"
 #include "rrs_route_editor/Settings.h"
+#include "rrs_route_editor/WindowSettings.h"
 
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
@@ -117,12 +118,24 @@ bool application_init(Application *const application)
         return false;
     }
 
-    // TODO: Make window size and flags configurable through XML
+    const WindowSettings *const window_settings =
+        &application->settings.window_settings;
+
+    SDL_WindowFlags window_flags = SDL_WINDOW_VULKAN;
+    if (window_settings->fullscreen)
+    {
+        window_flags |= SDL_WINDOW_FULLSCREEN;
+    }
+    if (window_settings->borderless)
+    {
+        window_flags |= SDL_WINDOW_BORDERLESS;
+    }
+
     application->window = SDL_CreateWindow(
         "RRS Route Editor",
-        800,
-        600,
-        SDL_WINDOW_VULKAN
+        window_settings->width,
+        window_settings->height,
+        window_flags
     );
     if (application->window == NULL)
     {
@@ -159,15 +172,23 @@ bool application_init(Application *const application)
         return false;
     }
 
-#ifdef RRS_ROUTE_EDITOR_DEBUG
-    const char *requested_layer_names[1] = {
+    const char *debug_layer_names[1] = {
         "VK_LAYER_KHRONOS_validation"
     };
-    const uint32_t requested_layer_count = 1;
-#else
-    const char **const requested_layer_names = NULL;
-    const uint32_t requested_layer_count = 0;
-#endif
+    const uint32_t debug_layer_count = 1;
+
+    const char **requested_layer_names;
+    uint32_t requested_layer_count;
+    if (application->settings.debug)
+    {
+        requested_layer_names = debug_layer_names;
+        requested_layer_count = debug_layer_count;
+    }
+    else
+    {
+        requested_layer_names = NULL;
+        requested_layer_count = 0;
+    }
 
     if (
         !init_enabled_vulkan_instance_layers(
@@ -182,15 +203,23 @@ bool application_init(Application *const application)
     }
     print_enabled_vulkan_instance_layers(application);
 
-#ifdef RRS_ROUTE_EDITOR_DEBUG
-    const char *requested_extension_names[1] = {
+    const char *debug_extension_names[1] = {
         VK_EXT_DEBUG_UTILS_EXTENSION_NAME
     };
-    const uint32_t requested_extension_count = 1;
-#else
-    const char **const requested_extension_names = NULL;
-    const uint32_t requested_extension_count = 0;
-#endif
+    const uint32_t debug_extension_count = 1;
+
+    const char **requested_extension_names;
+    uint32_t requested_extension_count;
+    if (application->settings.debug)
+    {
+        requested_extension_names = debug_extension_names;
+        requested_extension_count = debug_extension_count;
+    }
+    else
+    {
+        requested_extension_names = NULL;
+        requested_extension_count = 0;
+    }
 
     if (
         !init_enabled_vulkan_instance_extensions(
@@ -205,7 +234,6 @@ bool application_init(Application *const application)
     }
     print_enabled_vulkan_instance_extensions(application);
 
-#ifdef RRS_ROUTE_EDITOR_DEBUG
     const VkDebugUtilsMessengerCreateInfoEXT vk_debug_messenger_create_info = {
         .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
         .pNext = NULL,
@@ -222,7 +250,6 @@ bool application_init(Application *const application)
         .pfnUserCallback = vk_debug_messenger_callback,
         .pUserData = NULL
     };
-#endif
 
     const VkApplicationInfo vk_application_info = {
         .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
@@ -236,11 +263,10 @@ bool application_init(Application *const application)
 
     const VkInstanceCreateInfo vk_instance_create_info = {
         .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-#ifdef RRS_ROUTE_EDITOR_DEBUG
-        .pNext = &vk_debug_messenger_create_info,
-#else
-        .pNext = NULL,
-#endif
+        .pNext =
+            application->settings.debug ?
+                &vk_debug_messenger_create_info :
+                NULL,
         .flags = 0,
         .pApplicationInfo = &vk_application_info,
         .enabledLayerCount = application->vk_enabled_instance_layer_count,
@@ -265,20 +291,21 @@ bool application_init(Application *const application)
 
     volkLoadInstance(application->vk_instance);
 
-#ifdef RRS_ROUTE_EDITOR_DEBUG
-    if (
-        vkCreateDebugUtilsMessengerEXT(
-            application->vk_instance,
-            &vk_debug_messenger_create_info,
-            NULL,
-            &application->vk_debug_messenger
-        ) != VK_SUCCESS
-    )
+    if (application->settings.debug)
     {
-        application_destroy(application);
-        return false;
+        if (
+            vkCreateDebugUtilsMessengerEXT(
+                application->vk_instance,
+                &vk_debug_messenger_create_info,
+                NULL,
+                &application->vk_debug_messenger
+            ) != VK_SUCCESS
+        )
+        {
+            application_destroy(application);
+            return false;
+        }
     }
-#endif
 
     if (!get_vulkan_physical_devices(application))
     {
@@ -296,7 +323,6 @@ void application_destroy(Application *const application)
     free(application->vk_physical_devices);
     application->vk_physical_devices = NULL;
 
-#ifdef RRS_ROUTE_EDITOR_DEBUG
     if (
         (vkDestroyDebugUtilsMessengerEXT != NULL) &&
         (application->vk_instance != NULL) &&
@@ -310,7 +336,6 @@ void application_destroy(Application *const application)
         );
         application->vk_debug_messenger = NULL;
     }
-#endif
 
     if ((vkDestroyInstance != NULL) && (application->vk_instance != NULL))
     {
