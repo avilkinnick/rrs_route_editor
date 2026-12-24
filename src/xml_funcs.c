@@ -176,7 +176,8 @@ bool xml_read_string(
         return false;
     }
 
-    strncpy(buf, (const char *)xml_content, buf_size);
+    memcpy(buf, xml_content, buf_size - 1);
+    buf[buf_size - 1] = '\0';
 
     xmlFree(xml_content);
     xml_content = NULL;

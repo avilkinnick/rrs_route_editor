@@ -442,11 +442,12 @@ bool get_available_vulkan_instance_layers(Application *const application)
 
     for (uint32_t i = 0; i < layer_count; ++i)
     {
-        strncpy(
+        memcpy(
             (*available_layer_names)[i],
             layer_properties[i].layerName,
-            VK_MAX_EXTENSION_NAME_SIZE
+            VK_MAX_EXTENSION_NAME_SIZE - 1
         );
+        (*available_layer_names)[i][VK_MAX_EXTENSION_NAME_SIZE - 1] = '\0';
     }
 
     *available_layer_count = layer_count;
@@ -595,11 +596,12 @@ bool get_available_vulkan_instance_extensions(Application *const application)
 
     for (uint32_t i = 0; i < total_extension_count; ++i)
     {
-        strncpy(
+        memcpy(
             (*available_extension_names)[i],
             extension_properties[i].extensionName,
-            VK_MAX_EXTENSION_NAME_SIZE
+            VK_MAX_EXTENSION_NAME_SIZE - 1
         );
+        (*available_extension_names)[i][VK_MAX_EXTENSION_NAME_SIZE - 1] = '\0';
     }
 
     *available_extension_count = total_extension_count;
