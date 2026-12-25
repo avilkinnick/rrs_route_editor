@@ -343,6 +343,49 @@ bool application_init(Application *const application)
         return false;
     }
 
+    // TEMP
+    uint32_t queue_family_property_count;
+    vkGetPhysicalDeviceQueueFamilyProperties(
+        application->vk_physical_device,
+        &queue_family_property_count,
+        NULL
+    );
+
+    VkQueueFamilyProperties *props = malloc(
+        sizeof(VkQueueFamilyProperties) * queue_family_property_count
+    );
+    vkGetPhysicalDeviceQueueFamilyProperties(
+        application->vk_physical_device,
+        &queue_family_property_count,
+        props
+    );
+
+    for (uint32_t i = 0; i < queue_family_property_count; ++i)
+    {
+        VkQueueFamilyProperties *prop = &props[i];
+        printf("count: %u\n", prop->queueCount);
+        printf("flags:");
+        if (prop->queueFlags & VK_QUEUE_GRAPHICS_BIT)
+        {
+            printf(" G");
+        }
+        if (prop->queueFlags & VK_QUEUE_COMPUTE_BIT)
+        {
+            printf(" C");
+        }
+        if (prop->queueFlags & VK_QUEUE_TRANSFER_BIT)
+        {
+            printf(" T");
+        }
+        if (prop->queueFlags & VK_QUEUE_SPARSE_BINDING_BIT)
+        {
+            printf(" SB");
+        }
+        printf("\n");
+    }
+    free(props);
+    // TEMP
+
     return true;
 }
 
