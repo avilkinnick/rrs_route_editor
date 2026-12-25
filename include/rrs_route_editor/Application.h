@@ -14,6 +14,7 @@ typedef char VkLayerName[VK_MAX_EXTENSION_NAME_SIZE];
 
 typedef struct Application
 {
+    const char *base_path;
     Settings settings;
 
     bool is_vulkan_loader_library_loaded;

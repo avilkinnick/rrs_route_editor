@@ -5,6 +5,7 @@
 #include "rrs_route_editor/WindowSettings.h"
 
 #include <SDL3/SDL_error.h>
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_vulkan.h>
@@ -92,6 +93,15 @@ static bool pick_vulkan_physical_device(Application *const application);
 
 bool application_init(Application *const application)
 {
+    application->base_path = SDL_GetBasePath();
+    if (application->base_path == NULL)
+    {
+        fputs("Failed to get base application path\n", stderr);
+        fprintf(stderr, "SDL error: %s\n", SDL_GetError());
+        application_destroy(application);
+        return false;
+    }
+
     settings_init_default(&application->settings);
     settings_read(&application->settings, "settings.xml");
     settings_print(&application->settings);
@@ -388,6 +398,7 @@ void application_destroy(Application *const application)
     SDL_Quit();
 
     settings_destroy(&application->settings);
+    application->base_path = NULL;
 }
 
 bool get_available_vulkan_instance_layers(Application *const application)
