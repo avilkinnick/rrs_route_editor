@@ -44,11 +44,7 @@ bool settings_read(
     }
 
     const xmlNodePtr window_node = xml_find_node(root, "WINDOW");
-    if (window_node == NULL)
-    {
-        fputs("Failed to find window settings\n", stderr);
-    }
-    else
+    if (window_node != NULL)
     {
         window_settings_read(
             &settings->window_settings,

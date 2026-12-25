@@ -121,23 +121,8 @@ bool xml_find_and_read_int(
     int *const restrict out
 )
 {
-    const char *const parent_name = (const char *)(parent->name);
-
     const xmlNodePtr node = xml_find_node(parent, name);
-    if (node == NULL)
-    {
-        fprintf(
-            stderr,
-            "Failed to find node \"%s\" in node \"%s\"\n",
-            name,
-            parent_name
-        );
-        return false;
-    }
-    else
-    {
-        return xml_read_int(node, out);
-    }
+    return (node == NULL) ? false : xml_read_int(node, out);
 }
 
 bool xml_find_and_read_bool(
@@ -191,23 +176,8 @@ bool xml_find_and_read_string(
     const size_t buf_size
 )
 {
-    const char *const parent_name = (const char *)(parent->name);
-
     const xmlNodePtr node = xml_find_node(parent, name);
-    if (node == NULL)
-    {
-        fprintf(
-            stderr,
-            "Failed to find node \"%s\" in node \"%s\"\n",
-            name,
-            parent_name
-        );
-        return false;
-    }
-    else
-    {
-        return xml_read_string(node, buf, buf_size);
-    }
+    return (node == NULL) ? false : xml_read_string(node, buf, buf_size);
 }
 
 xmlNodePtr xml_find_node_recursive(
