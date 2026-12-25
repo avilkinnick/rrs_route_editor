@@ -18,6 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MAX_PATH_SIZE 4096
+
 static bool get_available_vulkan_instance_layers(
     Application *const application
 );
@@ -102,8 +104,17 @@ bool application_init(Application *const application)
         return false;
     }
 
+    char settings_path[MAX_PATH_SIZE];
+    snprintf(
+        settings_path,
+        MAX_PATH_SIZE,
+        "%s%s",
+        application->base_path,
+        "settings.xml"
+    );
+
     settings_init_default(&application->settings);
-    settings_read(&application->settings, "settings.xml");
+    settings_read(&application->settings, settings_path);
     settings_print(&application->settings);
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
