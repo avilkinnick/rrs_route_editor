@@ -348,6 +348,12 @@ bool application_init(Application *const application)
 
 void application_destroy(Application *const application)
 {
+    if ((vkDestroyDevice != NULL) && (application->vk_device != NULL))
+    {
+        vkDestroyDevice(application->vk_device, NULL);
+        application->vk_device = NULL;
+    }
+
     application->vk_physical_device = NULL;
     application->vk_physical_device_count = 0;
     free(application->vk_physical_devices);

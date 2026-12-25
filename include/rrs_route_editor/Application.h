@@ -39,6 +39,7 @@ typedef struct Application
     VkPhysicalDevice *vk_physical_devices;
     uint32_t vk_physical_device_count;
     VkPhysicalDevice vk_physical_device;
+    VkDevice vk_device;
 } Application;
 
 bool application_init(Application *const application);
